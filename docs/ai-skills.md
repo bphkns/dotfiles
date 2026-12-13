@@ -11,10 +11,7 @@ under `~/.agents/skills`:
 - `effect-tutor`
 - `effect-ts-ai`
 - `socratic-tutor`
-- `defensive-css`
-- `frontend-design`
 - `react-modernization`
-- `thermo-nuclear-code-quality-review`
 - `caveman`
 - `to-issues`
 - `to-prd`
@@ -31,9 +28,6 @@ under `~/.agents/skills`:
 
 The pinned Matt Pocock skills retain their upstream MIT license under
 [`docs/licenses/mattpocock-skills-MIT.txt`](licenses/mattpocock-skills-MIT.txt).
-The restored Anthropic frontend-design skill retains its Apache 2.0 license
-under
-[the bundled Apache 2.0 license](licenses/anthropic-frontend-design.txt).
 
 ## Installed from public sources
 
@@ -72,7 +66,8 @@ public repository:
 - `make-responsive`
 - `markup-from-image`
 
-Set `UIDOTSH_TOKEN` locally and run `./setup-ai-skills.sh`. The helper talks to
+Set `UIDOTSH_TOKEN` locally and run `./setup-ai-skills.sh --with-ui` if you want
+to install them (skipped by default). The helper talks to
 the authenticated uidotsh MCP server, adds the Agent Skills metadata Pi needs,
 and writes the complete skill packages to `~/.agents/skills`. The token and
 downloaded bodies remain outside Git.

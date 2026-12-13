@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 install_upstream=1
-fetch_ui=1
+fetch_ui=0
 install_dependencies=1
 configure_mcp=1
 
@@ -11,12 +11,13 @@ usage() {
 	cat <<'EOF'
 Usage: ./setup-ai-skills.sh [options]
 
-Install source-managed AI skills, fetch licensed ui.sh skills, and expose the
-shared skill directory to Claude Code. Run after `mise install`.
+Install source-managed AI skills, optionally fetch licensed ui.sh skills, and
+expose the shared skill directory to Claude Code. Run after `mise install`.
 
 Options:
   --skip-upstream       Do not install public skills from their Git sources
-  --skip-ui             Do not fetch licensed ui.sh skills
+  --with-ui             Fetch licensed ui.sh skills (requires UIDOTSH_TOKEN)
+  --skip-ui             Do not fetch licensed ui.sh skills (default)
   --skip-dependencies   Do not install helper dependencies inside skills
   --skip-mcp            Do not configure Claude's uidotsh MCP server
   -h, --help            Show this help
@@ -35,6 +36,9 @@ while (($#)); do
 	case "$1" in
 	--skip-upstream)
 		install_upstream=0
+		;;
+	--with-ui)
+		fetch_ui=1
 		;;
 	--skip-ui)
 		fetch_ui=0
@@ -109,7 +113,6 @@ if ((install_upstream)); then
 	install_selected_from vercel-labs/agent-browser agent-browser
 	install_selected_from mattpocock/skills \
 		grill-me \
-		grill-with-docs \
 		handoff \
 		improve-codebase-architecture \
 		prototype \
