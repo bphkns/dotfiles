@@ -1,0 +1,9 @@
+{
+  "name": "com.bikash.profile_windows",
+  "description": "Publishes each Chromium profile's windows for the bar's workspace icons",
+  "path": "/home/bikash/.config/omarchy/plugins/bikash.workspaces/chromium/profile-windows-host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://jjeeliodkljfeihgfeedaoigjmpdoale/"
+  ]
+}

@@ -14,6 +14,7 @@ PORTABLE_PACKAGES=(
 	btop
 	ccstatusline
 	cf
+	chromium-profiles
 	claude
 	codex
 	desktop-defaults

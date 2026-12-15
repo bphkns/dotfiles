@@ -1,0 +1,148 @@
+#!/usr/bin/python3
+"""Native messaging host for the Profile Windows extension.
+
+Chromium starts one of these per profile. Each keeps its profile's windows in
+a state file the bar reads, and takes them out again when the profile closes.
+"""
+
+import fcntl
+import json
+import os
+import signal
+import struct
+import sys
+from pathlib import Path
+
+RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+STATE_DIR = RUNTIME_DIR / "chromium-profile-windows"
+STATE_FILE = STATE_DIR / "state.json"
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "chromium"
+MAX_MESSAGE_BYTES = 1024 * 1024
+MAX_WINDOWS = 200
+
+
+def read_message():
+    header = sys.stdin.buffer.read(4)
+    if len(header) < 4:
+        return None
+    (length,) = struct.unpack("=I", header)
+    if length > MAX_MESSAGE_BYTES:
+        return None
+    body = sys.stdin.buffer.read(length)
+    if len(body) < length:
+        return None
+    try:
+        message = json.loads(body)
+    except ValueError:
+        return None
+    return message if isinstance(message, dict) else None
+
+
+def find_profile(email):
+    """The profile signed in as email, from Chromium's own list of profiles."""
+    if not isinstance(email, str) or not email:
+        return None
+    try:
+        cache = json.loads((CONFIG_DIR / "Local State").read_text())["profile"]["info_cache"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(cache, dict):
+        return None
+
+    for directory, info in cache.items():
+        if not isinstance(info, dict) or info.get("user_name") != email:
+            continue
+        picture = CONFIG_DIR / directory / str(info.get("gaia_picture_file_name") or "")
+        return {
+            "key": directory,
+            "name": str(info.get("name") or ""),
+            "email": email,
+            "picture": str(picture) if picture.is_file() else "",
+        }
+    return None
+
+
+def clean_windows(windows):
+    if not isinstance(windows, list):
+        return []
+    return [
+        {"title": str(window.get("title") or ""), "focused": window.get("focused") is True}
+        for window in windows[:MAX_WINDOWS]
+        if isinstance(window, dict)
+    ]
+
+
+def alive(pid):
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def update_state(change):
+    """Apply change to the shared state under a lock: every profile's host writes it."""
+    STATE_DIR.mkdir(mode=0o700, exist_ok=True)
+    with open(STATE_DIR / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            state = json.loads(STATE_FILE.read_text())
+        except (OSError, ValueError):
+            state = {}
+        if not isinstance(state, dict):
+            state = {}
+
+        # A host that was killed never took its profile out.
+        state = {
+            key: entry
+            for key, entry in state.items()
+            if isinstance(entry, dict) and alive(entry.get("pid"))
+        }
+        change(state)
+
+        temporary = STATE_DIR / f"state.{os.getpid()}.tmp"
+        temporary.write_text(json.dumps(state))
+        os.replace(temporary, STATE_FILE)
+
+
+def publish(profile, windows):
+    entry = dict(profile, pid=os.getpid(), windows=windows)
+    update_state(lambda state: state.__setitem__(profile["key"], entry))
+
+
+def withdraw(profile):
+    def change(state):
+        entry = state.get(profile["key"])
+        # A newer host for the same profile may already have replaced this one.
+        if entry and entry.get("pid") == os.getpid():
+            del state[profile["key"]]
+
+    update_state(change)
+
+
+def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    profile = None
+    try:
+        while True:
+            message = read_message()
+            if message is None:
+                return
+            email = message.get("email")
+            if profile is None or profile["email"] != email:
+                if profile:
+                    withdraw(profile)
+                profile = find_profile(email)
+            if profile:
+                publish(profile, clean_windows(message.get("windows")))
+    finally:
+        if profile:
+            withdraw(profile)
+
+
+if __name__ == "__main__":
+    main()

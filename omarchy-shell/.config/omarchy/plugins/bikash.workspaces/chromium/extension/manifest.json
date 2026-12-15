@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Profile Windows",
+  "version": "1.0",
+  "description": "Tells the Omarchy bar which windows belong to this profile, so workspace icons can show it.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr6L4HRJXTYVtDEHHmm7xkMGSeWsdyAdYBwxxO7XtFF9UMnMo1jBhI61ugvl/ecLolD7jHKIJZj8HVsh9bwRx6CR32XBtJM8mBVQnUao/hiK5XX2n8tFD3uNgP/xiwTRlje+B5tw3WU/6S553sr5KgD2KgV2wyAtxdmmGwf9vB1AcmKakU+QEdhjiClHmM9vgTaMc+lx1q+dk0Z7tqmbvevOFXoNB6DbZUCXoNUjIBHUv+Z/32sJwazLxdCnxyyutuTdLysBF1FhKlYSOpSj55ZrXVHE0R5H7PYf2B+t7OHd9fKbVXWq5Ymf5leAg9YsFqtWDECBDLD6yzAKNT9M55QIDAQAB",
+  "permissions": ["tabs", "nativeMessaging", "identity", "identity.email"],
+  "background": { "service_worker": "background-1.js" }
+}
