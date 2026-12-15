@@ -1,0 +1,20 @@
+local-bin/.local/bin/airpods-fix
+  s_196924726d1bda::t_763fb504786ac3 1-17,19-62
+  s_196924726d1bda::t_0ba3b402169e21 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "48fad538ba172d5b4d02f9323da81036e576d75b",
+  "prompts": {},
+  "sessions": {
+    "s_196924726d1bda": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ecf30d51-4e04-4143-a3dc-d8ccec0d4e27",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
