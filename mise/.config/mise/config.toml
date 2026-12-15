@@ -25,6 +25,8 @@ codex = "latest"
 "npm:playwright" = "latest"
 gemini = { version = "latest", allow_builds = ["@github/keytar", "node-pty"] }
 cloud-sql-proxy = "2.27.0"
+"github:slackapi/slack-cli" = "latest"
+"npm:devin" = "latest"
 
 [settings]
 minimum_release_age = "0"
