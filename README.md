@@ -39,7 +39,7 @@ The default install includes every portable package in the repository:
 - Terminals and shells: `alacritty`, `ghostty`, `tmux`, `zellij`, `bash`,
   `zsh`, `shell-profile`, `starship`
 - Editors and developer tools: `nvim`, `mise`, `bat`, `btop`, `lazygit`,
-  `mcphub`, `git`, `gh`, `ghui`, `cf`, `zed`, `ccstatusline`, `local-bin`
+  `mcphub`, `git`, `gh`, `cf`, `zed`, `ccstatusline`, `local-bin`
 - AI tools: `claude`, `codex`, `opencode`, `pi`, `ai-skills`
 - Other apps: **`herdr`**
 

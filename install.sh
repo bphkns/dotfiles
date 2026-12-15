@@ -20,7 +20,6 @@ PORTABLE_PACKAGES=(
 	fontconfig
 	gh
 	ghostty
-	ghui
 	git
 	herdr
 	herdr-app
