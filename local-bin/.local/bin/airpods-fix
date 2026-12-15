@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# AirPods mic silent or speaker muted in calls: power-cycle the adapter (clears a stuck SCO link,
+# kernel logs "SCO packet for unknown connection handle"), reconnect, pick a headset codec whose
+# mic really delivers audio, unmute, and make the AirPods the default sink/source.
+# Override the device with AIRPODS_MAC=XX:XX:...
+set -euo pipefail
+
+mac=${AIRPODS_MAC:-2C:32:6A:C3:A8:61}
+id=${mac//:/_}
+card=bluez_card.$id
+sink=bluez_output.$id.1
+source=bluez_input.$mac
+
+die() { echo "airpods-fix: $*" >&2; exit 1; }
+
+# Prints the peak sample of 2s from the AirPods mic; 0 means the SCO link carries silence.
+mic_peak() {
+  { timeout 2 parec -d "$source" --format=s16le --rate=16000 --channels=1 --raw 2>/dev/null || true; } |
+    python3 -I -c 'import sys,array; b=sys.stdin.buffer.read(); a=array.array("h"); a.frombytes(b[:len(b)//2*2]); print(max(map(abs,a),default=0))'
+}
+
+wait_for_card() {
+  for _ in $(seq 1 20); do
+    pactl list cards short | grep -q "$card" && return 0
+    sleep 0.5
+  done
+  return 1
+}
+
+echo "power-cycling Bluetooth adapter"
+bluetoothctl power off >/dev/null
+sleep 2
+bluetoothctl power on >/dev/null
+sleep 2
+
+echo "connecting $mac"
+connected=false
+for _ in 1 2 3; do
+  timeout 15 bluetoothctl connect "$mac" >/dev/null 2>&1 || true
+  if bluetoothctl info "$mac" | grep -q 'Connected: yes'; then connected=true; break; fi
+  sleep 2
+done
+$connected || die "could not connect, AirPods in case or connected to another device?"
+wait_for_card || die "connected but PipeWire has no $card"
+
+for profile in headset-head-unit headset-head-unit-msbc headset-head-unit-cvsd; do
+  pactl set-card-profile "$card" "$profile" 2>/dev/null || continue
+  sleep 2
+  pactl set-sink-mute "$sink" 0 2>/dev/null || continue
+  pactl set-source-mute "$source" 0
+  peak=$(mic_peak)
+  echo "$profile: mic peak $peak"
+  [ "${peak:-0}" -gt 0 ] && break
+done
+[ "${peak:-0}" -gt 0 ] || die "mic still silent on every headset codec"
+
+pactl set-default-sink "$sink"
+pactl set-default-source "$source"
+for i in $(pactl list short sink-inputs | awk '{print $1}'); do pactl move-sink-input "$i" "$sink" || true; done
+for i in $(pactl list short source-outputs | awk '{print $1}'); do pactl move-source-output "$i" "$source" || true; done
+
+echo "ok: $(pactl get-sink-mute "$sink" | tr -d '\n'), $(pactl get-sink-volume "$sink" | awk 'NR==1 {print $5}') speaker; mic unmuted, $(pactl get-source-volume "$source" | awk 'NR==1 {print $5}')"
