@@ -1,0 +1,25 @@
+desktop-defaults/.config/mimeapps.list
+  s_196924726d1bda::t_d507f07171358a 2-29,36,66
+alacritty/.config/alacritty/alacritty.toml
+  s_196924726d1bda::t_3d32ee89b84f83 33
+btop/.config/btop/btop.conf
+  s_196924726d1bda::t_1ef77c45d2bf9b 268
+omarchy-shell/.config/omarchy/shell.toml
+  s_196924726d1bda::t_147ef2ec2866fe 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "080167dcb7ef0e2906887f92257562f8acf760d7",
+  "prompts": {},
+  "sessions": {
+    "s_196924726d1bda": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ecf30d51-4e04-4143-a3dc-d8ccec0d4e27",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
