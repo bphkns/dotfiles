@@ -1,0 +1,29 @@
+hypr-bindings/.config/hypr/omacast.lua
+  s_4fd9851afd969d::t_de0d07c6a56618 1-10
+omarchy-shell/.config/omarchy/shell.json
+  s_8a2fce6c1226ad::t_fd0891a30ef305 44,90-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "06347d3bdbef27a93ed6065e88e875505e6dd9ae",
+  "prompts": {},
+  "sessions": {
+    "s_4fd9851afd969d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a0844be-3062-4316-b1b6-2ccf241e0c0f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    },
+    "s_8a2fce6c1226ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30549c55-0484-42c3-9ad5-b8a6920a7fdf",
+        "model": "unknown"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
