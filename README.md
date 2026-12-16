@@ -135,6 +135,50 @@ confirming that its Wi-Fi hardware and failure mode match.
 repos, and moves secrets from the Linux machine into 1Password. Run it without
 arguments to see its steps.
 
+To have an agent guide you through it, install Claude Code on the Mac
+(`curl -fsSL https://claude.ai/install.sh | bash`), run `claude`, and paste:
+
+```text
+Set up this new personal Mac from my Linux machine, using my script. Both machines stay in use. Be concise.
+
+Script: https://raw.githubusercontent.com/bphkns/dotfiles/main/scripts/setup-mac.sh
+Linux SSH: bikash@ssh.thewebkernel.com (through Cloudflare Access, keys only). It must be on and awake.
+
+The script passed in a simulated Mac but has never run on a real one. Homebrew, the app installers, the Cloudflare login and 1Password were only stubbed, so expect possible problems there.
+
+Rules
+- Never print, log or ask me to paste secret values. Refer to secrets by name only. Don't open env.sh values, .env*, .dev.vars*, credential files or private keys.
+- Don't weaken a safety check (FileVault, key passphrase, 1Password comparison) to get past an error.
+- Don't change anything on the Linux machine. If something must be run there, give me the command.
+- If a step fails, find the cause, then rerun that step; every step is safe to rerun. If the script needs a fix, show me the diff. Don't commit or push without my OK.
+- Ask me before deleting or overwriting anything the script didn't create.
+
+Steps, in order
+1. Download the script to ~/setup-mac.sh and read it fully. Check `fdesetup status`. If FileVault is off, have me turn it on.
+2. Have me run these myself in Terminal, one at a time, because they need passwords, browser logins or 1Password approval. Wait for me after each one, and check the result without reading secrets.
+   a. bash ~/setup-mac.sh base
+      Use a real passphrase for the SSH key. Say yes to uploading it to GitHub. At the end it prints an authorized_keys line, which I run on Linux.
+   b. ssh -T git@github.com
+      Accept the host key only if it matches GitHub's published fingerprint.
+   c. bash ~/setup-mac.sh link bikash@ssh.thewebkernel.com
+   d. Before secrets, ask me whether I have: replaced any expired or exposed keys on Linux (the script copies whatever is there), signed in to the 1Password app, and turned on Settings > Developer > Integrate with 1Password CLI.
+   e. bash ~/setup-mac.sh secrets
+      Success is "all N values match".
+3. Run these yourself. If one needs a password or a terminal prompt, hand it to me.
+   a. bash ~/setup-mac.sh agents (T3 Code must be closed)
+   b. bash ~/setup-mac.sh projects
+   c. bash ~/setup-mac.sh check
+4. Verify for real:
+   - A new login shell starts without errors, and the variables named in ~/.config/dotfiles-private/env.1password are set (names only).
+   - claude, codex, opencode, pi, devin, agy, herdr and git-ai each print a version.
+   - Each repo in ~/work has its env files, plus a `linux` remote with linux/<branch> refs.
+5. Walk me through the manual sign-ins: claude, codex, opencode, pi, devin, agy, T3 Code, gcloud, cf, stripe, docker, gws-work, gws-personal, browsers.
+
+Not copied, so don't report these as failures: git stashes, uncommitted changes, anything outside ~/work, agent logins and chat history, clauth.
+
+Finish with a short list: what works, what failed and why, what I still need to do, and what you couldn't verify.
+```
+
 ## Secrets and machine-local state
 
 Authentication files, credentials, tokens, caches, generated backups, and
