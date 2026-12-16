@@ -135,8 +135,23 @@ confirming that its Wi-Fi hardware and failure mode match.
 repos, and moves secrets from the Linux machine into 1Password. Run it without
 arguments to see its steps.
 
-To have an agent guide you through it, install Claude Code on the Mac
-(`curl -fsSL https://claude.ai/install.sh | bash`), run `claude`, and paste:
+To run it yourself:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bphkns/dotfiles/main/scripts/setup-mac.sh -o ~/setup-mac.sh
+bash ~/setup-mac.sh base
+```
+
+To have an agent guide you through it, install Claude Code and start it with the
+prompt below. If the prompt is gone after the first sign-in, run the second line
+again.
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+~/.local/bin/claude "$(curl -fsSL https://raw.githubusercontent.com/bphkns/dotfiles/main/README.md | sed -n '/^Set up this new personal Mac/,/^Finish with/p')"
+```
+
+The prompt:
 
 ```text
 Set up this new personal Mac from my Linux machine, using my script. Both machines stay in use. Be concise.
