@@ -1,4 +1,13 @@
 #!/usr/bin/env sh
 # Slack CLI under a name that does not clash with the Slack desktop app.
 # `slack-cli api <method> key=value` uses SLACK_USER_TOKEN from dotfiles-private/env.sh.
-exec "$HOME/.slack/bin/slack" --skip-update "$@"
+# Agent shells are not login shells and never load that file, so load it here.
+if [ -z "${SLACK_USER_TOKEN:-}" ]; then
+  private_env="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-private/env.sh"
+  # shellcheck disable=SC1090
+  [ -r "$private_env" ] && . "$private_env" >/dev/null 2>&1
+fi
+slack_bin="$HOME/.slack/bin/slack"
+# On macOS the Slack CLI comes from mise or Homebrew instead.
+[ -x "$slack_bin" ] || slack_bin=slack
+exec "$slack_bin" --skip-update "$@"

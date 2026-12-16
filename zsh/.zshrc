@@ -86,7 +86,7 @@ if [[ -f "$ZINIT_HOME/zinit.zsh" ]]; then
 fi
 
 # Google Cloud SDK (direct source - faster than OMZP::gcloud)
-for _gcloud_sdk_dir in "$HOME/google-cloud-sdk" /opt/google-cloud-cli; do
+for _gcloud_sdk_dir in "$HOME/google-cloud-sdk" /opt/google-cloud-cli "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk"; do
     if [[ -d "$_gcloud_sdk_dir" ]]; then
         [[ -f "$_gcloud_sdk_dir/path.zsh.inc" ]] && source "$_gcloud_sdk_dir/path.zsh.inc"
         [[ -f "$_gcloud_sdk_dir/completion.zsh.inc" ]] && source "$_gcloud_sdk_dir/completion.zsh.inc"
@@ -201,9 +201,9 @@ else
 fi
 unset _zsh_startup_ms _zsh_start_time
 # Added by git-ai installer on Wed May 13 10:00:04 AM IST 2026
-export PATH="/home/bikash/.git-ai/bin:$PATH"
+export PATH="$HOME/.git-ai/bin:$PATH"
 # CF CLI completions
-[[ -f "/home/bikash/.config/cf/completions/_cf.zsh" ]] && source "/home/bikash/.config/cf/completions/_cf.zsh"
+[[ -f "$HOME/.config/cf/completions/_cf.zsh" ]] && source "$HOME/.config/cf/completions/_cf.zsh"
 
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"

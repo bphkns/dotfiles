@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/bikash/.git-ai/bin/git-ai checkpoint claude --hook-input stdin"
+            "command": "test ! -x \"$HOME/.git-ai/bin/git-ai\" || \"$HOME/.git-ai/bin/git-ai\" checkpoint claude --hook-input stdin"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/bikash/.git-ai/bin/git-ai checkpoint claude --hook-input stdin"
+            "command": "test ! -x \"$HOME/.git-ai/bin/git-ai\" || \"$HOME/.git-ai/bin/git-ai\" checkpoint claude --hook-input stdin"
           }
         ]
       }
@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/home/bikash/.claude/hooks/herdr-agent-state.sh' session",
+            "command": "test ! -f \"$HOME/.claude/hooks/herdr-agent-state.sh\" || bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
             "timeout": 10
           }
         ]
@@ -57,7 +57,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash /home/bikash/.claude/statusline-command.sh",
+    "command": "bash ~/.claude/statusline-command.sh",
     "padding": 0
   },
   "enabledPlugins": {
@@ -69,7 +69,6 @@
     "slack@claude-plugins-official": true,
     "cloudflare@cloudflare": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "clauth@clauth": true,
     "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
@@ -89,12 +88,6 @@
       "source": {
         "source": "github",
         "repo": "cloudflare/skills"
-      }
-    },
-    "clauth": {
-      "source": {
-        "source": "directory",
-        "path": "/home/bikash/.local/share/clauth/current@claude"
       }
     },
     "cursor-plugins": {

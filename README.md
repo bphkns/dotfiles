@@ -129,6 +129,12 @@ The Intel BE200 suspend scripts under [`omarchy/`](omarchy/) are documented for
 the Lenovo Yoga only. Do **not** run them on the ProArt P16 without first
 confirming that its Wi-Fi hardware and failure mode match.
 
+## Setting up a Mac
+
+`scripts/setup-mac.sh` installs Homebrew, the macOS packages, coding agents and
+repos, and moves secrets from the Linux machine into 1Password. Run it without
+arguments to see its steps.
+
 ## Secrets and machine-local state
 
 Authentication files, credentials, tokens, caches, generated backups, and

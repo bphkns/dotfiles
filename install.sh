@@ -44,6 +44,30 @@ PORTABLE_PACKAGES=(
 	zsh
 )
 
+# Default set on macOS: no Hyprland, Omarchy, systemd or PipeWire packages, and no
+# cf or codex, whose tracked configs hold Linux paths those tools write themselves.
+MACOS_PACKAGES=(
+	ai-skills
+	bat
+	claude
+	ccstatusline
+	gh
+	ghostty
+	git
+	herdr
+	lazygit
+	local-bin
+	mise
+	nvim
+	opencode
+	pi
+	shell-profile
+	starship
+	tmux
+	zed
+	zsh
+)
+
 NON_STOW_DIRECTORIES=(agents docs omarchy scripts)
 
 # Git-managed Omarchy shell plugins that omarchy-shell's shell.json uses, as
@@ -367,8 +391,16 @@ while (($#)); do
 	shift
 done
 
+if [[ $(uname -s) == Darwin ]]; then
+	((BASH_VERSINFO[0] >= 5)) || die "Bash 5 is required (run: brew install bash)"
+	gnubin="$(brew --prefix)/opt/coreutils/libexec/gnubin"
+	[[ -d $gnubin ]] || die "GNU coreutils is required (run: brew install coreutils)"
+	PATH="$gnubin:$PATH"
+	PORTABLE_PACKAGES=("${MACOS_PACKAGES[@]}")
+fi
+
 command -v git >/dev/null 2>&1 || die "git is required"
-command -v stow >/dev/null 2>&1 || die "GNU Stow is required (run: omarchy pkg add stow)"
+command -v stow >/dev/null 2>&1 || die "GNU Stow is required (Omarchy: omarchy pkg add stow; macOS: brew install stow)"
 
 if ((${#requested_packages[@]})); then
 	selected_packages=("${requested_packages[@]}")

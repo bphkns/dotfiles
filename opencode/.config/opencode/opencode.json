@@ -72,5 +72,5 @@
   },
   "autoshare": false,
   "autoupdate": false,
-  "instructions": ["/home/bikash/.config/opencode/instructions/global.md"]
+  "instructions": ["{env:HOME}/.config/opencode/instructions/global.md"]
 }
