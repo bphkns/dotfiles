@@ -1,0 +1,19 @@
+README.md
+  s_e0d2970acb09c0::t_d387373413dc7b 138-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "52b207a22780fb3bf161906f40341a009fa415dc",
+  "prompts": {},
+  "sessions": {
+    "s_e0d2970acb09c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "329abd47-4698-4727-8395-2608b4ccb270",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
