@@ -498,6 +498,10 @@ if package_selected omarchy-shell; then
 	add_omarchy_shell_plugins
 fi
 
+if package_selected local-bin && [[ $(uname -s) == Darwin ]]; then
+	"$HOME/.local/bin/screenshot-clipboard" install
+fi
+
 if ((backed_up)); then
 	log "backups: $BACKUP_ROOT"
 fi
