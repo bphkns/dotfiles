@@ -1,0 +1,82 @@
+chromium-profiles/.config/chromium/NativeMessagingHosts/com.bikash.profile_windows.json
+  s_c498a35de479d4::t_aa0f96254bc51c 1-9
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/Workspaces.qml
+  s_c498a35de479d4::t_7cb978014f35e9 58-60
+  s_c498a35de479d4::t_2442848ccb15c6 104-106
+  s_c498a35de479d4::t_1e1f2294f8c153 26,40,49,53,57,61,70,79,103,107,115,133,150,164,177,183,194,202,221,240,248,250-295,454
+  s_c498a35de479d4::t_3d808c84d0cd39 54-56
+  s_c498a35de479d4::t_37e96f03a63b51 449-453
+  s_c498a35de479d4::t_328ef784e207fe 222-224,237-239
+  s_c498a35de479d4::t_375a5e1428f280 151-153,161-163
+  s_c498a35de479d4::t_874082ac692095 296-298,380-382
+  s_c498a35de479d4::t_99e33ccad9dca0 134-136,147-149
+  s_c498a35de479d4::t_9975f13d67d2ec 8-10,23-25
+  s_c498a35de479d4::t_2d0b55b7fac176 116-118,130-132
+  s_c498a35de479d4::t_a517d68180a0ad 1-3,11-22,30-36,44-45,65-66,74-75,83-99,111,119-129,137-146,154-160,168-173,187-190,198,206-217,225-236,244,299-379
+  s_c498a35de479d4::t_8a17d3568068ef 4-6
+  s_c498a35de479d4::t_6dc4838a465ae9 108-110,112-114
+  s_c498a35de479d4::t_c139c452cbb239 80-82,100-102
+  s_c498a35de479d4::t_8654e2716706fa 184-186,191-193
+  s_c498a35de479d4::t_fb904f0bf7d0c1 249
+  s_c498a35de479d4::t_d2dce3aa95ba31 165-167,174-176
+  s_c498a35de479d4::t_094672f5be8d9b 241-243,245-247
+  s_c498a35de479d4::t_cf1cd109328bfd 203-205,218-220
+  s_c498a35de479d4::t_ffa0d6bef0934f 50-52
+  s_c498a35de479d4::t_7e2c4725c56b3e 7
+  s_c498a35de479d4::t_c33dc3cccd0b6a 71-73,76-78
+  s_c498a35de479d4::t_0c4dcd4b34b205 439-440
+  s_c498a35de479d4::t_b5cea314a0c4f4 195-197,199-201
+  s_c498a35de479d4::t_e8060bab77d35f 455
+  s_c498a35de479d4::t_7d3b4dbc427516 383-438,441,448
+  s_c498a35de479d4::t_4f8cd55408d631 27-29,37-39
+  s_c498a35de479d4::t_5e69952fed3bf0 442-447
+  s_c498a35de479d4::t_115f494b75f00c 62-64,67-69
+  s_c498a35de479d4::t_636147aedeebad 41-43,46-48
+  s_c498a35de479d4::t_05078e3937e0de 178-182
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/chromium/profile-windows-host
+  s_c498a35de479d4::t_ae7732b6589b77 1-148
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/chromium/extension/background-1.js
+  s_c498a35de479d4::t_d5ee5d0b56b547 1-57
+install.sh
+  s_c498a35de479d4::t_410fcf95bdc007 17
+omarchy-shell/.config/omarchy/shell.json
+  s_8a2fce6c1226ad::t_fd0891a30ef305 44
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/Service.qml
+  s_c498a35de479d4::t_a44c5e4fa7455a 1-90,101,103-132
+  s_c498a35de479d4::t_929abc10adfaa3 91-100,102
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/chromium/extension/manifest.json
+  s_c498a35de479d4::t_d4b68c1ce5f776 1-9
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/manifest.json
+  s_c498a35de479d4::t_1bbfb32ad258c8 9-14
+  s_c498a35de479d4::t_c5804ecbf0e73c 15-17
+  s_c498a35de479d4::t_2a6e33c99b01d9 6-8
+  s_c498a35de479d4::t_a3698f44669fbf 1-5,18-25
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/ProfileMatch.js
+  s_c498a35de479d4::t_87bb02d81cb6e8 1-116
+omarchy-shell/.config/omarchy/plugins/bikash.workspaces/test/profile-match.test.js
+  s_c498a35de479d4::t_b8cccd9325131d 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a20c4478da4ac0dbeefa7ff080da9e215bd95c28",
+  "prompts": {},
+  "sessions": {
+    "s_8a2fce6c1226ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30549c55-0484-42c3-9ad5-b8a6920a7fdf",
+        "model": "unknown"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    },
+    "s_c498a35de479d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d312a01c-5937-40b3-bf10-9731d91d1ef9",
+        "model": "unknown"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}

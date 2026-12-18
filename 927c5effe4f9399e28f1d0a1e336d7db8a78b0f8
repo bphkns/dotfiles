@@ -1,0 +1,19 @@
+README.md
+  s_407d11cbe8eb41::t_6bccd4ac113959 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "927c5effe4f9399e28f1d0a1e336d7db8a78b0f8",
+  "prompts": {},
+  "sessions": {
+    "s_407d11cbe8eb41": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aea80e68-bf37-438a-a693-c5114cf87bcd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+docs/ai-skills.md
+  h_8e6a658fb6004e 69-70
+opencode/.config/opencode/command/ui-skills.md
+  h_8e6a658fb6004e 27
+setup-ai-skills.sh
+  h_8e6a658fb6004e 6,14-15,19-20,40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c42dde7a3b66c28f6df7731449a85b941cff780b",
+  "prompts": {},
+  "humans": {
+    "h_8e6a658fb6004e": {
+      "author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}

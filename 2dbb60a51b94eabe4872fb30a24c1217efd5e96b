@@ -1,0 +1,19 @@
+README.md
+  s_e0d2970acb09c0::t_8809fb368b51c3 138-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2dbb60a51b94eabe4872fb30a24c1217efd5e96b",
+  "prompts": {},
+  "sessions": {
+    "s_e0d2970acb09c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "329abd47-4698-4727-8395-2608b4ccb270",
+        "model": "unknown"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
