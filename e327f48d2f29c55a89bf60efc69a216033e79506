@@ -1,0 +1,25 @@
+gemini/.gemini/config/plugins/personal-guardrails/rules/AGENTS.md
+  s_eac37eeb9c6e6d::t_640d89f88fbca1 34-35
+codex/.codex/AGENTS.md
+  s_eac37eeb9c6e6d::t_640d89f88fbca1 38-39
+ai-skills/.agents/skills/ship/SKILL.md
+  s_eac37eeb9c6e6d::t_640d89f88fbca1 21-23
+opencode/.config/opencode/instructions/global.md
+  s_eac37eeb9c6e6d::t_640d89f88fbca1 37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e327f48d2f29c55a89bf60efc69a216033e79506",
+  "prompts": {},
+  "sessions": {
+    "s_eac37eeb9c6e6d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a291d0-26eb-7661-b32a-c3cca993b0f1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
