@@ -52,6 +52,7 @@ MACOS_PACKAGES=(
 	bat
 	claude
 	ccstatusline
+	gemini
 	gh
 	ghostty
 	git

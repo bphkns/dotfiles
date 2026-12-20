@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/bikash/.local/bin/agent-guard --mode=claude",
+            "command": "test ! -x \"$HOME/.local/bin/agent-guard\" || \"$HOME/.local/bin/agent-guard\" --mode=claude",
             "timeout": 15
           }
         ]
@@ -63,7 +63,7 @@
           },
           {
             "type": "command",
-            "command": "/home/bikash/.local/bin/agent-load-private-env",
+            "command": "test ! -x \"$HOME/.local/bin/agent-load-private-env\" || \"$HOME/.local/bin/agent-load-private-env\"",
             "timeout": 10
           }
         ]

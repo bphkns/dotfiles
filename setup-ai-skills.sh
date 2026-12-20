@@ -208,6 +208,50 @@ for skill_dir in "$DOTFILES_DIR/ai-skills/.agents/skills"/*; do
 		ln -s "../../../.agents/skills/$name" "$HOME/.gemini/config/skills/$name"
 done
 
+# Link Antigravity (agy) global skills + plugins into every T3 Code Antigravity provider dir.
+for t3_agy_cfg in "$HOME/.t3/userdata/providers/antigravity"/*/config; do
+	[[ -d $t3_agy_cfg ]] || continue
+	[[ -e "$t3_agy_cfg/skills" || -L "$t3_agy_cfg/skills" ]] || \
+		ln -s "$HOME/.gemini/config/skills" "$t3_agy_cfg/skills"
+	[[ -e "$t3_agy_cfg/plugins" || -L "$t3_agy_cfg/plugins" ]] || \
+		ln -s "$HOME/.gemini/config/plugins" "$t3_agy_cfg/plugins"
+done
+
+# Ensure live Claude Code settings.json and Codex hooks.json include portable agent-guard hooks.
+python3 - <<'PYEOF'
+import json, os, pathlib
+
+home = pathlib.Path.home()
+
+claude_settings = home / '.claude/settings.json'
+if claude_settings.exists() and not claude_settings.is_symlink():
+    data = json.loads(claude_settings.read_text())
+    hooks = data.setdefault('hooks', {})
+    pre = hooks.setdefault('PreToolUse', [])
+    guard_cmd = 'test ! -x "$HOME/.local/bin/agent-guard" || "$HOME/.local/bin/agent-guard" --mode=claude'
+    if not any('agent-guard' in h.get('command', '') for g in pre for h in g.get('hooks', [])):
+        pre.append({'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': guard_cmd, 'timeout': 15}]})
+    ss = hooks.setdefault('SessionStart', [])
+    env_cmd = 'test ! -x "$HOME/.local/bin/agent-load-private-env" || "$HOME/.local/bin/agent-load-private-env"'
+    if not any('agent-load-private-env' in h.get('command', '') for g in ss for h in g.get('hooks', [])):
+        if ss and isinstance(ss[0].get('hooks'), list):
+            ss[0]['hooks'].append({'type': 'command', 'command': env_cmd, 'timeout': 10})
+        else:
+            ss.append({'matcher': '*', 'hooks': [{'type': 'command', 'command': env_cmd, 'timeout': 10}]})
+    claude_settings.write_text(json.dumps(data, indent=2) + '\n')
+
+codex_dir = home / '.codex'
+if codex_dir.is_dir():
+    codex_hooks = codex_dir / 'hooks.json'
+    data = json.loads(codex_hooks.read_text()) if codex_hooks.exists() else {'hooks': {}}
+    hooks = data.setdefault('hooks', {})
+    pre = hooks.setdefault('PreToolUse', [])
+    codex_cmd = 'test ! -x "$HOME/.local/bin/agent-guard" || "$HOME/.local/bin/agent-guard" --mode=codex'
+    if not any('agent-guard' in h.get('command', '') for g in pre for h in g.get('hooks', [])):
+        pre.append({'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': codex_cmd, 'timeout': 15}]})
+    codex_hooks.write_text(json.dumps(data, indent=2) + '\n')
+PYEOF
+
 if ((install_dependencies)); then
 	if command -v npm >/dev/null 2>&1; then
 		npm_command=(npm)
