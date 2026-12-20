@@ -1,0 +1,14 @@
+setup-ai-skills.sh
+  h_8e6a658fb6004e 205-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "07bdae88849ac1b64296b03a83c5d6a959c91b77",
+  "prompts": {},
+  "humans": {
+    "h_8e6a658fb6004e": {
+      "author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
