@@ -1,0 +1,48 @@
+install.sh
+  s_a466ac0871fb0e::t_38224746c747d0 68
+sketchybar/.config/sketchybar/colors.sh
+  s_a466ac0871fb0e::t_7aafbf1e19ccdd 12
+  s_a466ac0871fb0e::t_38224746c747d0 1-11
+  s_a466ac0871fb0e::t_b80ebf197480b1 13
+sketchybar/.config/sketchybar/plugins/audio.sh
+  s_a466ac0871fb0e::t_38224746c747d0 1-12
+sketchybar/.config/sketchybar/plugins/network.sh
+  s_a466ac0871fb0e::t_38224746c747d0 1-12
+aerospace/.config/aerospace/aerospace.toml
+  s_a466ac0871fb0e::t_9c72e570178307 10-12,20-22,31-32
+sketchybar/.config/sketchybar/plugins/clock.sh
+  s_a466ac0871fb0e::t_38224746c747d0 1-2
+  s_a466ac0871fb0e::t_cf6e839ee021ea 3-11
+sketchybar/.config/sketchybar/plugins/power.sh
+  s_a466ac0871fb0e::t_38224746c747d0 1-13
+sketchybar/.config/sketchybar/plugins/workspaces.sh
+  s_a466ac0871fb0e::t_e011ee91343e8e 30-34
+  s_a466ac0871fb0e::t_38224746c747d0 1-2,4-11,35-36,38-44,46,49,51-52,54-76
+  s_a466ac0871fb0e::t_7aafbf1e19ccdd 3,12-29,37,45,47-48,50,53
+sketchybar/.config/sketchybar/sketchybarrc
+  s_a466ac0871fb0e::t_a59e8f179b27d5 16,26,31,54,65
+  s_a466ac0871fb0e::t_7aafbf1e19ccdd 33
+  s_a466ac0871fb0e::t_38224746c747d0 1-9,12,14-15,17-25,27-30,36-53,55-64,66-68
+  s_a466ac0871fb0e::t_b80ebf197480b1 32,34-35
+  s_a466ac0871fb0e::t_cc5017358456c9 10-11,13
+README.md
+  s_a466ac0871fb0e::t_4a3c6ff4cdfbc3 45
+scripts/setup-mac.sh
+  s_a466ac0871fb0e::t_e222c41d5eee01 99-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e6da5379e29e64f886be8557c28ac6d6de01f922",
+  "prompts": {},
+  "sessions": {
+    "s_a466ac0871fb0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98e708dd-bdee-4a0c-aad8-ac176b0c3a84",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
