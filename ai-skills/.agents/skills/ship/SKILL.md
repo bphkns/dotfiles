@@ -18,8 +18,9 @@ prod).
 1. Confirm a clean working tree (`git status --short`). Never merge or push with
    uncommitted conflict fixes or stray scratch files.
 2. Run affected checks for touched packages (`lint`, `typecheck`, `format:check`,
-   `build`, `test`) with throttled parallelism (`vitest --maxWorkers=4`,
-   `nx --parallel=2`). Keep machine load `< 20`.
+   `build`, `test`) one heavy job at a time. Use `--parallel=1` for Nx and
+   `--maxWorkers=2` for Vitest. For Nx tests, set `VITEST_MAX_WORKERS=2` on
+   the command. Pause when load is 20 or higher.
 3. If UI files changed:
    - Confirm `impeccable` and relevant `better-*` skills were applied.
    - Inspect real rendered screenshots at `390px` and `1440px` (each supported

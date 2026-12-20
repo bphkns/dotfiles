@@ -31,7 +31,8 @@ Follow these defaults in every Antigravity (`agy`) session across all projects.
 - No silent stalls: never end a turn idle while CI, deploys, or background checks are running; keep watching or schedule a check-in, auto-rerun one transient dev deploy flake, and post a 3-line `Done / Running / Blocked on you` update every ~15–20 min on long work.
 - Own runnable steps: never hand back CLI, auth, or PR work you can run via `~/.config/dotfiles-private/env.sh`, `gcloud`, `gh`, `slack-cli`, or device flow. Never run `wrangler login`.
 - Safe shipping: load and follow the `ship` skill for PR → merge → dev E2E → cleanup, and the `release-check` skill before any production release.
-- Host & browser safety: cap heavy parallel lanes at 3 (`vitest --maxWorkers=4`, `nx --parallel=2`, pause when load >= 20); never `pkill`/restart the shared Chrome on `:9333` (use sealed browser instances); clean up merged worktrees and `/tmp` caches automatically.
+- Run one heavy job at a time across agents. Pause when load is 20 or higher. Limit Nx to one task (`--parallel=1`) and Vitest to two workers (`--maxWorkers=2`). For Nx tests, use `VITEST_MAX_WORKERS=2 pnpm nx affected -t test --parallel=1`.
+- Never `pkill`/restart the shared Chrome on `:9333` (use sealed browser instances). Clean up merged worktrees and `/tmp` caches automatically.
 - Secrets: never dump `.env`, `.dev.vars`, or `dotfiles-private/env.sh` to stdout, and never transmit live keys externally.
 
 ## Slack and Google (any agent)
