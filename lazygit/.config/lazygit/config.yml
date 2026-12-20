@@ -1,7 +1,8 @@
 gui:
   nerdFontsVersion: "3"
 git:
-  skipHookPrefix: WIP
+  skipHookPrefixes:
+    - WIP
   diffRenderers:
     - colorArg: always
       command: delta --light --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"

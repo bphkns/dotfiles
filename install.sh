@@ -48,6 +48,7 @@ PORTABLE_PACKAGES=(
 # Default set on macOS: no Hyprland, Omarchy, systemd or PipeWire packages, and no
 # cf or codex, whose tracked configs hold Linux paths those tools write themselves.
 MACOS_PACKAGES=(
+	aerospace
 	ai-skills
 	bat
 	claude
@@ -482,6 +483,10 @@ stow "${stow_args[@]}" "${selected_packages[@]}"
 
 if package_selected ghostty; then
 	ensure_line "$HOME/.config/ghostty/config" 'config-file = ?"~/.config/ghostty/dotfiles.conf"'
+	# Must follow dotfiles.conf: the last value wins.
+	if [[ $(uname -s) == Darwin ]]; then
+		ensure_line "$HOME/.config/ghostty/config" 'config-file = ?"~/.config/ghostty/macos.conf"'
+	fi
 fi
 
 if package_selected tmux; then

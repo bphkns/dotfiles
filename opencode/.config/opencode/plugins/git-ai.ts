@@ -26,10 +26,10 @@
 import type { Plugin } from "@opencode/plugin"
 import { spawn } from "child_process"
 import { readFile, stat } from "fs/promises"
+import { homedir } from "os"
 import { dirname, isAbsolute, join, resolve } from "path"
 
-// Absolute path to git-ai binary, replaced at install time by `git-ai install-hooks`
-const GIT_AI_BIN = "/home/bikash/.git-ai/bin/git-ai"
+const GIT_AI_BIN = join(homedir(), ".git-ai/bin/git-ai")
 const CHECKPOINT_TIMEOUT_MS = 10_000
 const CHECKPOINT_KILL_GRACE_MS = 250
 const MAX_STDERR_BYTES = 64 * 1024
