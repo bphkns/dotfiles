@@ -202,8 +202,14 @@ for skill_dir in "$DOTFILES_DIR/ai-skills/.agents/skills"/*; do
 	name="${skill_dir##*/}"
 	canonical="$HOME/.agents/skills/$name"
 	[[ -e $canonical ]] || ln -s "../../dotfiles/ai-skills/.agents/skills/$name" "$canonical"
-	[[ -e "$HOME/.codex/skills/$name" || -L "$HOME/.codex/skills/$name" ]] || \
-		ln -s "../../.agents/skills/$name" "$HOME/.codex/skills/$name"
+	# Codex skips file-symlink SKILL.md (created by `stow --no-folding ai-skills` in
+	# ~/.agents/skills/<name>/), so point ~/.codex/skills/<name> at the real skill dir.
+	codex_target="$HOME/.codex/skills/$name"
+	if [[ -L $codex_target && $(readlink -- "$codex_target") == "../../.agents/skills/$name" ]]; then
+		rm -- "$codex_target"
+	fi
+	[[ -e $codex_target || -L $codex_target ]] || \
+		ln -s "$skill_dir" "$codex_target"
 	[[ -e "$HOME/.gemini/config/skills/$name" || -L "$HOME/.gemini/config/skills/$name" ]] || \
 		ln -s "../../../.agents/skills/$name" "$HOME/.gemini/config/skills/$name"
 done
