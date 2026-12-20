@@ -65,6 +65,7 @@ MACOS_PACKAGES=(
 	opencode
 	pi
 	shell-profile
+	sketchybar
 	starship
 	tmux
 	zed

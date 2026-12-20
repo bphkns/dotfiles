@@ -42,6 +42,7 @@ The default install includes every portable package in the repository:
   `mcphub`, `git`, `gh`, `cf`, `zed`, `ccstatusline`, `local-bin`
 - AI tools: `claude`, `codex`, `opencode`, `pi`, `ai-skills`
 - Other apps: **`herdr`**
+- macOS only: `aerospace` (tiling), `sketchybar` (Omarchy-style header)
 
 The tracked Mise configuration is linked to `~/.config/mise/config.toml`, and
 Herdr's portable configuration is linked to `~/.config/herdr/config.toml`.

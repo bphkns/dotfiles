@@ -96,6 +96,13 @@ step_base() {
 	[ -d "$DOTFILES_DIR/.git" ] || git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
 	grep -q MACOS_PACKAGES "$DOTFILES_DIR/install.sh" || die "the dotfiles clone has no macOS support yet; push it from Linux, then git pull"
 	"$(brew --prefix)/bin/bash" "$DOTFILES_DIR/install.sh" --backup
+
+	log "Header bar (replaces the macOS menu bar, which then shows on hover)"
+	brew install FelixKratz/formulae/sketchybar
+	brew services start sketchybar
+	osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true' ||
+		warn "could not auto-hide the menu bar; set it in System Settings"
+
 	# The token only raises GitHub's download limit for mise.
 	GITHUB_TOKEN="$(gh auth token)" mise install || warn "some mise tools failed; rerun: mise install"
 
