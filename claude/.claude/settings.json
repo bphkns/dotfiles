@@ -40,6 +40,16 @@
             "command": "test ! -x \"$HOME/.git-ai/bin/git-ai\" || \"$HOME/.git-ai/bin/git-ai\" checkpoint claude --hook-input stdin"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/bikash/.local/bin/agent-guard --mode=claude",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -49,6 +59,11 @@
           {
             "type": "command",
             "command": "test ! -f \"$HOME/.claude/hooks/herdr-agent-state.sh\" || bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/home/bikash/.local/bin/agent-load-private-env",
             "timeout": 10
           }
         ]

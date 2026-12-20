@@ -19,6 +19,7 @@ PORTABLE_PACKAGES=(
 	codex
 	desktop-defaults
 	fontconfig
+	gemini
 	gh
 	ghostty
 	git

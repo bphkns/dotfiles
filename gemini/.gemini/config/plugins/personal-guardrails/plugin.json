@@ -1,0 +1,5 @@
+{
+  "name": "personal-guardrails",
+  "version": "1.0.0",
+  "description": "Personal safety hooks (secret/outbound/merge/wrangler guards) and global rules for Antigravity."
+}

@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+# SessionStart hook helper for Claude Code: exports non-interactive auth vars
+# (e.g. CLOUDFLARE_API_TOKEN) into CLAUDE_ENV_FILE without printing secrets.
+set -eu
+
+[ -n "${CLAUDE_ENV_FILE:-}" ] || exit 0
+private_env="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-private/env.sh"
+[ -r "$private_env" ] || exit 0
+
+# Load into subshell and export only selected safe CLI tokens to CLAUDE_ENV_FILE
+set -a
+# shellcheck disable=SC1090
+. "$private_env" >/dev/null 2>&1 || exit 0
+set +a
+
+for var in CLOUDFLARE_API_TOKEN SLACK_USER_TOKEN POSTHOG_API_KEY UIDOTSH_TOKEN CONTEXT7_API_KEY EXA_API_KEY; do
+  eval "val=\${$var:-}"
+  if [ -n "$val" ]; then
+    # Single-quote safely for shell sourcing
+    escaped=$(printf '%s' "$val" | sed "s/'/'\\\\''/g")
+    printf "export %s='%s'\n" "$var" "$escaped" >> "$CLAUDE_ENV_FILE"
+  fi
+done

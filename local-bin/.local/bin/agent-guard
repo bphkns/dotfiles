@@ -1,0 +1,533 @@
+#!/usr/bin/env node
+// Universal PreToolUse Bash/run_command safety & workflow guard for Claude Code, Codex, and Antigravity (agy).
+// Auto-detects harness protocol from stdin JSON or accepts --mode=claude|codex|agy.
+
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const PRIVATE_ENV = resolve(homedir(), '.config/dotfiles-private/env.sh')
+
+const LIVE_SECRET_PATTERNS = [
+  { name: 'Stripe live secret key', re: /\bsk_live_[A-Za-z0-9]{16,}\b/ },
+  { name: 'Stripe live restricted key', re: /\brk_live_[A-Za-z0-9]{16,}\b/ },
+  { name: 'Stripe webhook secret', re: /\bwhsec_[A-Za-z0-9]{16,}\b/ },
+  { name: 'Slack token', re: /\bxox[bp]-[A-Za-z0-9-]{16,}\b/ },
+  { name: 'GitHub token', re: /\b(?:gh[pous]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/ },
+  { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{30,}\b/ },
+  { name: 'Private key block', re: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/ },
+]
+
+const OUTBOUND_CMD_RE =
+  /\b(?:slack-cli|gws-work|gws-personal|gh\s+(?:pr|issue)\s+(?:comment|create|edit)|gh\s+api|curl)\b/
+
+const SLACK_WRITE_METHODS = [
+  'chat.postMessage',
+  'chat.postEphemeral',
+  'chat.update',
+  'chat.delete',
+  'chat.scheduleMessage',
+  'files.upload',
+  'files.completeUploadExternal',
+  'reactions.add',
+  'reactions.remove',
+  'conversations.invite',
+  'conversations.kick',
+  'conversations.setTopic',
+  'conversations.setPurpose',
+  'pins.add',
+]
+
+const GWS_WRITE_RE =
+  /\bgws-(?:work|personal)\b[^\n;&|]*(?:\bgmail\s+(?:\+send|users\s+(?:messages|drafts)\s+(?:send|delete|trash|batchDelete))\b|\bcalendar\s+events\s+(?:insert|patch|update|delete|move|quickAdd)\b)/
+
+const SECRET_FILE_RE =
+  /(?:^|[\s/'"=])(?:\.env(?:\.(?!example\b|sample\b|template\b)[A-Za-z0-9._-]+)?|\.dev\.vars(?:\.(?!example\b|sample\b)[A-Za-z0-9._-]+)?|dotfiles-private\/env\.sh|antigravity-oauth-token|plugin-secrets\.json)(?=[\s'"|;&)]|$)/
+
+const READ_DUMP_CMD_RE = /\b(?:cat|head|tail|less|more|bat|nl|xxd|strings|base64)\b/
+const NON_INPLACE_SED_RE = /\bsed\b(?![^\n;&|]*\s-i\b)/
+const SAFE_KEY_LIST_PIPE_RE = /\|\s*(?:cut\s+-d\s*=\s*-f\s*1\b|sed\b[^\n|]*=\.\*|awk\b[^\n|]*print\s+\$1\b|wc\b)/
+
+const SECRET_VAR_ECHO_RE =
+  /^\s*(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?:echo|printf)\b[^\n;&|]*\$\{?[A-Z0-9_]*(?:SECRET|TOKEN|SIGNING_KEY|PRIVATE_KEY|PASSWORD|API_KEY)[A-Z0-9_]*\}?/
+
+const V2_REQUIRED_CHECKS = ['Format', 'Lint', 'Typecheck', 'Build', 'Test']
+
+function parseMode(argv, input) {
+  const flag = argv.find((a) => a.startsWith('--mode='))
+  if (flag) return flag.slice('--mode='.length)
+  if (input && typeof input === 'object' && ('toolCall' in input || 'hookEventName' in input)) {
+    return 'agy'
+  }
+  return 'claude'
+}
+
+function respondAllow(mode, overwriteCommand) {
+  if (mode === 'agy') {
+    const out = overwriteCommand
+      ? { decision: 'allow', overwrite: { CommandLine: overwriteCommand } }
+      : {}
+    process.stdout.write(`${JSON.stringify(out)}\n`)
+  }
+  process.exit(0)
+}
+
+function respondDeny(mode, reason) {
+  if (mode === 'agy') {
+    process.stdout.write(`${JSON.stringify({ decision: 'deny', reason })}\n`)
+    process.exit(0)
+  }
+  if (mode === 'codex') {
+    process.stdout.write(
+      `${JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: reason,
+        },
+      })}\n`,
+    )
+    process.stderr.write(`Blocked: ${reason}\n`)
+    process.exit(2)
+  }
+  process.stderr.write(`Blocked: ${reason}\n`)
+  process.exit(2)
+}
+
+// Remove heredoc bodies and quoted string literals for command-head detection
+// so commit messages or echo strings don't trigger command-invocation guards.
+function stripNonCommandText(cmd) {
+  // Drop heredoc bodies (<<'EOF' ... EOF or <<EOF ... EOF)
+  let s = cmd.replace(/<<-?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?[^\n]*\n[\s\S]*?\n\1(?:\n|$)/g, ' ')
+  // Replace single- and double-quoted literals with placeholder tokens
+  s = s.replace(/'[^']*'/g, "''").replace(/"(?:\\.|[^"\\])*"/g, '""')
+  return s
+}
+
+// Split a shell script into top-level command segments, respecting quotes, escapes, and heredocs.
+function splitSegments(cmd) {
+  // Drop heredoc bodies before splitting
+  const withoutHeredocs = cmd.replace(
+    /<<-?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?[^\n]*\n[\s\S]*?\n\1(?:\n|$)/g,
+    ' ',
+  )
+  const segments = []
+  let cur = ''
+  let quote = ''
+  for (let i = 0; i < withoutHeredocs.length; i++) {
+    const ch = withoutHeredocs[i]
+    const next = withoutHeredocs[i + 1]
+    if (quote === "'") {
+      cur += ch
+      if (ch === "'") quote = ''
+      continue
+    }
+    if (quote === '"') {
+      cur += ch
+      if (ch === '\\' && next !== undefined) {
+        cur += next
+        i++
+        continue
+      }
+      if (ch === '"') quote = ''
+      continue
+    }
+    if (ch === '\\' && next !== undefined) {
+      cur += ch + next
+      i++
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch
+      cur += ch
+      continue
+    }
+    if (ch === '\n' || ch === ';') {
+      if (cur.trim()) segments.push(cur.trim())
+      cur = ''
+      continue
+    }
+    if ((ch === '&' && next === '&') || (ch === '|' && next === '|')) {
+      if (cur.trim()) segments.push(cur.trim())
+      cur = ''
+      i++
+      continue
+    }
+    cur += ch
+  }
+  if (cur.trim()) segments.push(cur.trim())
+  return segments
+}
+
+function resolveCommandCwd(cmd, baseCwd) {
+  const m = /(?:^|&&|;|\n)\s*cd\s+(?:'([^']+)'|"([^"]+)"|([^\s;&|]+))/.exec(cmd)
+  if (!m) return baseCwd
+  const target = (m[1] ?? m[2] ?? m[3] ?? '').replace(/^~(?=\/|$)/, homedir())
+  if (!target) return baseCwd
+  return resolve(baseCwd, target)
+}
+
+function checkLiveSecretExfil(rawCmd, strippedCmd) {
+  if (!OUTBOUND_CMD_RE.test(strippedCmd)) return null
+  for (const { name, re } of LIVE_SECRET_PATTERNS) {
+    if (re.test(rawCmd)) {
+      return `Refused: outbound command contains a ${name}. Never send live keys or tokens via Slack, email, GitHub, or curl.`
+    }
+  }
+  return null
+}
+
+function splitPipeStages(seg) {
+  const stages = []
+  let cur = ''
+  let quote = ''
+  for (let i = 0; i < seg.length; i++) {
+    const ch = seg[i]
+    const next = seg[i + 1]
+    if (quote === "'") {
+      cur += ch
+      if (ch === "'") quote = ''
+      continue
+    }
+    if (quote === '"') {
+      cur += ch
+      if (ch === '\\' && next !== undefined) {
+        cur += next
+        i++
+        continue
+      }
+      if (ch === '"') quote = ''
+      continue
+    }
+    if (ch === '\\' && next !== undefined) {
+      cur += ch + next
+      i++
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch
+      cur += ch
+      continue
+    }
+    if (ch === '|') {
+      if (cur.trim()) stages.push(cur.trim())
+      cur = ''
+      continue
+    }
+    cur += ch
+  }
+  if (cur.trim()) stages.push(cur.trim())
+  return stages
+}
+
+function checkSecretDump(rawCmd) {
+  for (const seg of splitSegments(rawCmd)) {
+    // Allow sourcing private env quietly
+    if (/^\s*(?:\.|source)\s+/.test(seg) && !/[|]/.test(seg)) continue
+
+    if (!SAFE_KEY_LIST_PIPE_RE.test(seg)) {
+      for (const stage of splitPipeStages(seg)) {
+        const stageStripped = stripNonCommandText(stage)
+        if (SECRET_FILE_RE.test(stage)) {
+          const isDump = READ_DUMP_CMD_RE.test(stageStripped) || NON_INPLACE_SED_RE.test(stageStripped)
+          if (isDump) {
+            return 'Refused: do not dump .env, .dev.vars, or dotfiles-private/env.sh to stdout (leaks secrets into session logs). List key names only (e.g. cut -d= -f1) or source quietly: set -a; . ~/.config/dotfiles-private/env.sh; set +a'
+          }
+        }
+      }
+    }
+
+    if (SECRET_VAR_ECHO_RE.test(seg) && !SAFE_KEY_LIST_PIPE_RE.test(seg)) {
+      return 'Refused: do not print secret/token env vars to stdout. Pass them directly to the target command or check presence with test -n.'
+    }
+  }
+  return null
+}
+
+function checkOutboundCommsGate(rawCmd, strippedCmd) {
+  if (/\bUSER_CONFIRMED_SEND=1\b/.test(rawCmd) || process.env.USER_CONFIRMED_SEND === '1') {
+    return null
+  }
+  const hasSlackWrite =
+    /\bslack-cli\b/.test(strippedCmd) &&
+    SLACK_WRITE_METHODS.some((method) => rawCmd.includes(method))
+  if (hasSlackWrite) {
+    return 'Slack write blocked until the user explicitly confirms. Show the exact message and channel/thread (and confirm any shared link is public, not private), then ask for confirmation. Once confirmed, re-run with USER_CONFIRMED_SEND=1.'
+  }
+  if (GWS_WRITE_RE.test(strippedCmd) || GWS_WRITE_RE.test(rawCmd)) {
+    return 'Google Workspace send/write blocked until the user explicitly confirms. Show the exact recipients/content and ask for confirmation first. Once confirmed, re-run with USER_CONFIRMED_SEND=1.'
+  }
+  return null
+}
+
+function checkWranglerLogin(strippedCmd) {
+  if (/\bwrangler(?:@[\w.-]+)?\s+login\b/.test(strippedCmd)) {
+    return 'Refused: do not run `wrangler login` (it times out in agent shells). Source private env instead: set -a; . ~/.config/dotfiles-private/env.sh; set +a'
+  }
+  return null
+}
+
+function maybeRewriteWranglerEnv(mode, rawCmd, strippedCmd) {
+  if (mode !== 'agy') return null
+  if (process.env.CLOUDFLARE_API_TOKEN) return null
+  if (!existsSync(PRIVATE_ENV)) return null
+  if (!/\bwrangler(?:@[\w.-]+)?\b/.test(strippedCmd)) return null
+  if (rawCmd.includes('dotfiles-private/env.sh')) return null
+  return `set -a; [ -r "${PRIVATE_ENV}" ] && . "${PRIVATE_ENV}" >/dev/null 2>&1; set +a; ${rawCmd}`
+}
+
+function checkBrowserKill(strippedCmd) {
+  if (/\b(?:pkill|killall)\b[^\n;&|]*\b(?:chrom(?:e|ium)|google-chrome)\b/i.test(strippedCmd)) {
+    return 'Refused: do not globally pkill/killall chrome/chromium (breaks peer agents sharing chrome-devtools on :9333). Kill only your own browser PID or use a sealed browser instance.'
+  }
+  return null
+}
+
+function runCmd(bin, args, cwd, timeout = 8000) {
+  try {
+    return {
+      ok: true,
+      out: execFileSync(bin, args, { cwd, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] }),
+    }
+  } catch (err) {
+    return {
+      ok: false,
+      out: String(err?.stdout ?? ''),
+      err: String(err?.stderr ?? err?.message ?? ''),
+    }
+  }
+}
+
+function extractGhPrMergeTarget(rawCmd) {
+  // Find the segment containing `gh pr merge`
+  const seg = splitSegments(rawCmd).find((s) => /\bgh\s+pr\s+merge\b/.test(stripNonCommandText(s)))
+  if (!seg) return null
+  const after = seg.slice(seg.search(/\bgh\s+pr\s+merge\b/)).replace(/^gh\s+pr\s+merge\b/, '')
+  const tokens = after.match(/(?:'[^']*'|"[^"]*"|\S+)/g) ?? []
+  let prRef = null
+  let repo = null
+  let isSquash = false
+  let isAdmin = false
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]
+    if (t === '--squash' || t === '-s') {
+      isSquash = true
+    } else if (t === '--admin') {
+      isAdmin = true
+    } else if (t === '-R' || t === '--repo') {
+      repo = tokens[++i]?.replace(/^['"]|['"]$/g, '') ?? null
+    } else if (t.startsWith('--repo=')) {
+      repo = t.slice('--repo='.length).replace(/^['"]|['"]$/g, '')
+    } else if (
+      t === '-t' ||
+      t === '--subject' ||
+      t === '-b' ||
+      t === '--body' ||
+      t === '-F' ||
+      t === '--body-file' ||
+      t === '--match-head-commit'
+    ) {
+      i++
+    } else if (t.startsWith('-')) {
+      continue
+    } else if (!prRef) {
+      prRef = t.replace(/^['"]|['"]$/g, '')
+    }
+  }
+  return { prRef, repo, isSquash, isAdmin }
+}
+
+function checkGhPrMerge(rawCmd, strippedCmd, cwd) {
+  if (!/\bgh\s+pr\s+merge\b/.test(strippedCmd)) return null
+  const targetDir = resolveCommandCwd(rawCmd, cwd)
+  const parsed = extractGhPrMergeTarget(rawCmd)
+  if (!parsed) return null
+
+  // 1. Clean tracked working tree check (prevents merging with uncommitted conflict fixes)
+  if (!/\bALLOW_DIRTY_MERGE=1\b/.test(rawCmd) && process.env.ALLOW_DIRTY_MERGE !== '1') {
+    const st = runCmd('git', ['status', '--porcelain'], targetDir, 4000)
+    if (st.ok) {
+      const trackedDirty = st.out
+        .split('\n')
+        .filter((l) => l.trim().length > 0 && !l.startsWith('?? '))
+      if (trackedDirty.length > 0) {
+        return `Refused: working tree in ${targetDir} has uncommitted tracked changes (${trackedDirty.length} file(s)). Commit or stash before merging so fixes aren't dropped. (Override only if intentional: ALLOW_DIRTY_MERGE=1)`
+      }
+    }
+  }
+
+  // 2. Inspect PR metadata + checks via gh pr view
+  const viewArgs = ['pr', 'view']
+  if (parsed.prRef) viewArgs.push(parsed.prRef)
+  if (parsed.repo) viewArgs.push('-R', parsed.repo)
+  viewArgs.push('--json', 'number,baseRefName,headRefName,url,statusCheckRollup')
+
+  const view = runCmd('gh', viewArgs, targetDir, 10000)
+  if (!view.ok) {
+    // Don't fail open silently on --admin if gh failed; allow normal fail-open only if gh itself isn't reachable
+    if (parsed.isAdmin && !/\bSKIP_CI_CHECK=1\b/.test(rawCmd)) {
+      return `Refused: could not verify PR checks before --admin merge (${view.err.trim().slice(0, 160)}). Verify checks first, or pass SKIP_CI_CHECK=1 if the user explicitly ordered an override.`
+    }
+    return null
+  }
+
+  let pr
+  try {
+    pr = JSON.parse(view.out)
+  } catch {
+    return null
+  }
+
+  // 2a. Never squash-merge a main-into-branch sync PR
+  if (parsed.isSquash && pr.headRefName === 'main') {
+    return `Refused: PR #${pr.number} syncs main into ${pr.baseRefName}. Never use --squash on a main-sync PR (breaks merge history); use --merge instead.`
+  }
+
+  // 2b. CI check gate (especially important for --admin merges)
+  if (/\bSKIP_CI_CHECK=1\b/.test(rawCmd) || process.env.SKIP_CI_CHECK === '1') {
+    return null
+  }
+
+  const rollup = (Array.isArray(pr.statusCheckRollup) ? pr.statusCheckRollup : [])
+    .slice()
+    .sort((a, b) => String(a.startedAt || a.completedAt || '').localeCompare(String(b.startedAt || b.completedAt || '')))
+  const byName = new Map()
+  for (const c of rollup) {
+    const name = c.name || c.context || 'unnamed'
+    if (name === 'check-human-approval' || name === 'Devin Review') continue
+    if (c.__typename === 'StatusContext') {
+      const state = String(c.state || '').toUpperCase()
+      byName.set(name, state === 'SUCCESS' ? 'pass' : state === 'PENDING' ? 'pending' : `fail(${state})`)
+    } else {
+      const status = String(c.status || '').toUpperCase()
+      const conclusion = String(c.conclusion || '').toUpperCase()
+      if (status !== 'COMPLETED') {
+        byName.set(name, `pending(${status})`)
+      } else if (['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(conclusion)) {
+        byName.set(name, 'pass')
+      } else {
+        byName.set(name, `fail(${conclusion})`)
+      }
+    }
+  }
+
+  const problems = []
+  for (const [name, state] of byName.entries()) {
+    if (state !== 'pass') problems.push(`${name}: ${state}`)
+  }
+
+  const isV2Main =
+    typeof pr.url === 'string' && /\/Trueleap\/v2\/pull\//i.test(pr.url) && pr.baseRefName === 'main'
+  if (isV2Main) {
+    for (const req of V2_REQUIRED_CHECKS) {
+      if (!byName.has(req)) problems.push(`${req}: missing`)
+    }
+  } else if (byName.size === 0 && parsed.isAdmin) {
+    problems.push('no CI checks found on PR')
+  }
+
+  if (problems.length > 0) {
+    return `Refused: PR #${pr.number} checks are not green (${problems.join(', ')}). Wait for CI to finish before merging (or pass SKIP_CI_CHECK=1 only if the user explicitly ordered an emergency override).`
+  }
+
+  return null
+}
+
+async function checkPrVerificationEvidence(mode, rawCmd, strippedCmd, cwd) {
+  // Claude Code already runs v2/.claude/hooks/require-pr-verification.mjs directly.
+  if (mode === 'claude') return null
+  if (!/\bgh\s+pr\s+create\b/.test(strippedCmd)) return null
+
+  const targetDir = resolveCommandCwd(rawCmd, cwd)
+  const top = runCmd('git', ['rev-parse', '--show-toplevel'], targetDir, 3000)
+  if (!top.ok) return null
+  const scriptPath = resolve(top.out.trim(), '.github/scripts/pr-verification.mjs')
+  if (!existsSync(scriptPath)) return null
+
+  try {
+    const mod = await import(pathToFileURL(scriptPath).href)
+    const bodyFile = /(?:--body-file|-F)[=\s]+(?:'([^']+)'|"([^"]+)"|(\S+))/.exec(rawCmd)
+    const p = bodyFile?.[1] ?? bodyFile?.[2] ?? bodyFile?.[3]
+    let body = ''
+    if (p) {
+      const full = resolve(targetDir, p.replace(/^~(?=\/|$)/, homedir()))
+      body = existsSync(full) ? readFileSync(full, 'utf8') : ''
+    } else {
+      const bodyInline = /(?:--body|-b)[=\s]+(?:'([\s\S]*?)'|"((?:\\.|[^"\\])*)"|(\S+))/.exec(rawCmd)
+      const inline = bodyInline?.[1] ?? bodyInline?.[2] ?? bodyInline?.[3]
+      body = inline !== undefined ? inline.replace(/\\n/g, '\n') : rawCmd
+    }
+    if (mod.verificationEvidence(body).length === 0) {
+      return mod.missingVerificationMessage
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+async function main() {
+  let raw = ''
+  try {
+    raw = readFileSync(0, 'utf8')
+  } catch {
+    process.exit(0)
+  }
+
+  let input = {}
+  if (raw.trim()) {
+    try {
+      input = JSON.parse(raw)
+    } catch {
+      process.exit(0)
+    }
+  }
+
+  const mode = parseMode(process.argv.slice(2), input)
+
+  let toolName = ''
+  let command = ''
+  let cwd = process.cwd()
+
+  if (mode === 'agy') {
+    toolName = String(input?.toolCall?.name ?? '')
+    if (toolName && toolName !== 'run_command') respondAllow(mode)
+    command = String(input?.toolCall?.args?.CommandLine ?? '')
+    cwd = String(input?.cwd ?? process.cwd())
+  } else {
+    toolName = String(input?.tool_name ?? '')
+    if (toolName && !/^(?:Bash|shell|exec_command|run_command)$/i.test(toolName)) {
+      respondAllow(mode)
+    }
+    command = String(input?.tool_input?.command ?? input?.tool_input?.cmd ?? '')
+    cwd = String(input?.cwd ?? process.cwd())
+  }
+
+  if (!command.trim()) respondAllow(mode)
+
+  const stripped = stripNonCommandText(command)
+
+  const checks = [
+    () => checkLiveSecretExfil(command, stripped),
+    () => checkSecretDump(command),
+    () => checkOutboundCommsGate(command, stripped),
+    () => checkWranglerLogin(stripped),
+    () => checkBrowserKill(stripped),
+    () => checkGhPrMerge(command, stripped, cwd),
+  ]
+
+  for (const fn of checks) {
+    const denyReason = fn()
+    if (denyReason) respondDeny(mode, denyReason)
+  }
+
+  const prVerifyDeny = await checkPrVerificationEvidence(mode, command, stripped, cwd)
+  if (prVerifyDeny) respondDeny(mode, prVerifyDeny)
+
+  const rewritten = maybeRewriteWranglerEnv(mode, command, stripped)
+  respondAllow(mode, rewritten)
+}
+
+main()

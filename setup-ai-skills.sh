@@ -111,6 +111,7 @@ install_selected_from() {
 if ((install_upstream)); then
 	install_selected_from vercel-labs/skills find-skills
 	install_selected_from vercel-labs/agent-browser agent-browser
+	install_selected_from https://github.com/plannotator/artifact-server/tree/v0.1.2/skills/artifact-server artifact-server
 	install_selected_from mattpocock/skills \
 		grill-me \
 		handoff \
@@ -192,6 +193,19 @@ for source in "$HOME/.agents/skills"/*; do
 	if [[ ! -e $target && ! -L $target ]]; then
 		ln -s "../../.agents/skills/$name" "$target"
 	fi
+done
+
+# Expose dotfiles-managed personal skills (e.g. ship, release-check) to Codex and Antigravity (agy).
+mkdir -p "$HOME/.codex/skills" "$HOME/.gemini/config/skills"
+for skill_dir in "$DOTFILES_DIR/ai-skills/.agents/skills"/*; do
+	[[ -d $skill_dir && -s $skill_dir/SKILL.md ]] || continue
+	name="${skill_dir##*/}"
+	canonical="$HOME/.agents/skills/$name"
+	[[ -e $canonical ]] || ln -s "../../dotfiles/ai-skills/.agents/skills/$name" "$canonical"
+	[[ -e "$HOME/.codex/skills/$name" || -L "$HOME/.codex/skills/$name" ]] || \
+		ln -s "../../.agents/skills/$name" "$HOME/.codex/skills/$name"
+	[[ -e "$HOME/.gemini/config/skills/$name" || -L "$HOME/.gemini/config/skills/$name" ]] || \
+		ln -s "../../../.agents/skills/$name" "$HOME/.gemini/config/skills/$name"
 done
 
 if ((install_dependencies)); then
