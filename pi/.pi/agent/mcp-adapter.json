@@ -3,16 +3,6 @@
     "chrome-devtools": {
       "command": "npx",
       "args": ["-y", "chrome-devtools-mcp@latest"]
-    },
-    "cloudflare": {
-      "url": "https://mcp.cloudflare.com/mcp"
-    },
-    "figma": {
-      "url": "https://mcp.figma.com/mcp",
-      "auth": "oauth",
-      "oauth": {
-        "clientName": "Codex"
-      }
     }
   }
 }

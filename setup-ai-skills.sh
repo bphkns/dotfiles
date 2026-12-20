@@ -4,8 +4,6 @@ set -Eeuo pipefail
 DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 install_upstream=1
 fetch_ui=0
-install_dependencies=1
-configure_mcp=1
 
 usage() {
 	cat <<'EOF'
@@ -18,8 +16,6 @@ Options:
   --skip-upstream       Do not install public skills from their Git sources
   --with-ui             Fetch licensed ui.sh skills (requires UIDOTSH_TOKEN)
   --skip-ui             Do not fetch licensed ui.sh skills (default)
-  --skip-dependencies   Do not install helper dependencies inside skills
-  --skip-mcp            Do not configure Claude's uidotsh MCP server
   -h, --help            Show this help
 EOF
 }
@@ -42,12 +38,6 @@ while (($#)); do
 		;;
 	--skip-ui)
 		fetch_ui=0
-		;;
-	--skip-dependencies)
-		install_dependencies=0
-		;;
-	--skip-mcp)
-		configure_mcp=0
 		;;
 	-h | --help)
 		usage
@@ -108,22 +98,46 @@ install_selected_from() {
 		--full-depth
 }
 
+install_selected_for_agents() {
+	local source="$1"
+	shift
+	local -a target_agents=()
+	while (($#)) && [[ $1 != -- ]]; do
+		target_agents+=("$1")
+		shift
+	done
+	shift
+	local skill
+	local -a skill_arguments=()
+
+	for skill in "$@"; do
+		skill_arguments+=(--skill "$skill")
+	done
+
+	log "installing selected skills from $source"
+	"${skills_command[@]}" add "$source" \
+		--global \
+		"${skill_arguments[@]}" \
+		"${target_agents[@]}" \
+		--yes \
+		--full-depth
+}
+
 if ((install_upstream)); then
 	install_selected_from vercel-labs/skills find-skills
 	install_selected_from vercel-labs/agent-browser agent-browser
-	install_selected_from https://github.com/plannotator/artifact-server/tree/v0.1.2/skills/artifact-server artifact-server
 	install_selected_from mattpocock/skills \
-		grill-me \
-		handoff \
 		improve-codebase-architecture \
 		prototype \
-		setup-matt-pocock-skills \
-		tdd \
-		triage
-	install_all_from gokapso/agent-skills "${agent_arguments[@]}"
+		tdd
 	install_all_from nicobailon/visual-explainer "${agent_arguments[@]}"
 	# Claude Code gets Cloudflare's skills and MCP server from its plugin.
-	install_all_from cloudflare/skills "${non_claude_agent_arguments[@]}"
+	install_selected_for_agents cloudflare/skills \
+		"${non_claude_agent_arguments[@]}" -- \
+		cf-cli \
+		durable-objects \
+		workers-best-practices \
+		wrangler
 	if command -v claude >/dev/null 2>&1; then
 		log "installing the Cloudflare plugin for Claude Code"
 		claude plugin marketplace add cloudflare/skills
@@ -150,18 +164,6 @@ if ((fetch_ui)); then
 	fi
 fi
 
-if ((configure_mcp)) && command -v claude >/dev/null 2>&1; then
-	if ! claude mcp get uidotsh >/dev/null 2>&1; then
-		log "configuring uidotsh MCP for Claude Code"
-		claude mcp add \
-			--scope user \
-			--transport http \
-			uidotsh \
-			'https://ui.sh/mcp?agent=claude' \
-			--header 'Authorization: Bearer ${UIDOTSH_TOKEN}'
-	fi
-fi
-
 # Pi discovers ~/.agents/skills directly; targeting it in the Skills CLI also
 # copies skills to ~/.pi/agent/skills and causes name collisions.
 # Claude Code uses ~/.claude/skills. Other configured harnesses discover the
@@ -170,7 +172,7 @@ mkdir -p "$HOME/.claude/skills"
 cloudflare_plugin="$HOME/.claude/plugins/cache/cloudflare/cloudflare"
 claude_skip_file="$DOTFILES_DIR/ai-skills/claude-skills-skip.txt"
 for source in "$HOME/.agents/skills"/*; do
-	[[ -d $source || -L $source ]] || continue
+	[[ -d $source ]] || continue
 	name="${source##*/}"
 	target="$HOME/.claude/skills/$name"
 
@@ -258,35 +260,9 @@ if codex_dir.is_dir():
     codex_hooks.write_text(json.dumps(data, indent=2) + '\n')
 PYEOF
 
-if ((install_dependencies)); then
-	if command -v npm >/dev/null 2>&1; then
-		npm_command=(npm)
-	elif command -v mise >/dev/null 2>&1; then
-		npm_command=(mise exec node@25 -- npm)
-	else
-		npm_command=()
-		warn "npm is unavailable; skill helper dependencies were skipped"
-	fi
-
-	if ((${#npm_command[@]})); then
-		for name in automate-whatsapp integrate-whatsapp observe-whatsapp; do
-			directory="$HOME/.agents/skills/$name"
-			[[ -f $directory/package.json ]] || continue
-			log "installing helper dependencies for $name"
-			"${npm_command[@]}" install \
-				--prefix "$directory" \
-				--omit=dev \
-				--ignore-scripts \
-				--no-audit \
-				--no-fund \
-				--no-package-lock
-		done
-	fi
-fi
-
 missing=0
 for directory in "$HOME/.agents/skills"/*; do
-	[[ -d $directory || -L $directory ]] || continue
+	[[ -d $directory ]] || continue
 	if [[ ! -s $directory/SKILL.md ]]; then
 		warn "missing SKILL.md: $directory"
 		missing=1

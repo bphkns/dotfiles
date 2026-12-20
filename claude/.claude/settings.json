@@ -76,10 +76,8 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": false,
     "feature-dev@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "plugin-dev@claude-plugins-official": false,
     "cc-plugin-you-should-know@builtin": true,
     "slack@claude-plugins-official": true,
     "cloudflare@cloudflare": true,
@@ -87,18 +85,6 @@
     "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
-    "plannotator": {
-      "source": {
-        "source": "github",
-        "repo": "backnotprop/plannotator"
-      }
-    },
-    "design-plugins": {
-      "source": {
-        "source": "github",
-        "repo": "0xdesign/design-plugin"
-      }
-    },
     "cloudflare": {
       "source": {
         "source": "github",

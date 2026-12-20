@@ -36,9 +36,7 @@
   "modelThinkingLevels": {
     "openai-codex/gpt-5.6-sol": "xhigh"
   },
-  "skills": [
-    "+skills/zoom-out/SKILL.md"
-  ],
+  "skills": [],
   "images": {
     "blockImages": true
   },
