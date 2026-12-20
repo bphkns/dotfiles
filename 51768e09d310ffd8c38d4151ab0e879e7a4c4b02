@@ -1,0 +1,38 @@
+install.sh
+  s_378b1c4522a3e3::t_70e8812afd75f2 51
+  s_8cadd0b418ed84::t_172a455f23af84 486-489
+local-bin/.local/bin/secrets-refresh
+  s_378b1c4522a3e3::t_837861a0ce20de 1-22
+aerospace/.config/aerospace/aerospace.toml
+  s_378b1c4522a3e3::t_70e8812afd75f2 1-74
+ghostty/.config/ghostty/macos.conf
+  s_8cadd0b418ed84::t_172a455f23af84 1-3
+ghostty/.config/ghostty/dotfiles.conf
+  s_8cadd0b418ed84::t_424d44a6da93db 4
+mise/.config/mise/config.toml
+  s_378b1c4522a3e3::t_4eae8ff3886619 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "51768e09d310ffd8c38d4151ab0e879e7a4c4b02",
+  "prompts": {},
+  "sessions": {
+    "s_378b1c4522a3e3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2227dab0-84e7-4327-9136-1329f0a5e317",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    },
+    "s_8cadd0b418ed84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1e042d8-6438-4d38-b324-3babb3d6ce8f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
