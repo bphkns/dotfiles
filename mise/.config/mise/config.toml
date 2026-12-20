@@ -9,7 +9,6 @@ uv = "latest"
 zig = "latest"
 zls = "latest"
 "npm:@earendil-works/pi-coding-agent" = { version = "latest", trust_policy_excludes = ["@smithy/core@3.33.0", "@smithy/node-http-handler@4.11.0"] }
-"npm:@openai/codex" = "latest"
 "npm:ai-cli" = "latest"
 "npm:@kapso/cli" = "latest"
 "npm:@googleworkspace/cli" = "latest"
@@ -18,7 +17,6 @@ zls = "latest"
 gh = "latest"
 claude = "latest"
 stripe = "latest"
-"npm:@opencode-ai/cli" = { version = "0", allow_builds = ["@opencode-ai/cli"] }
 "npm:command-code" = "latest"
 opencode = "latest"
 codex = "latest"
@@ -31,6 +29,7 @@ cloud-sql-proxy = "2.27.0"
 
 [settings]
 minimum_release_age = "0"
+jobs = 16
 
 [settings.upgrade]
-auto_prune = false
+auto_prune = true

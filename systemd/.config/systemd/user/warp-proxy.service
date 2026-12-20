@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudflare WARP as a local SOCKS5 proxy (127.0.0.1:40000), used only by mise-up; no system routes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# WireGuard key lives outside dotfiles: ~/.config/wireproxy/ (mode 600), made by wgcf.
+ExecStart=/usr/bin/wireproxy --config %h/.config/wireproxy/wireproxy.conf
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

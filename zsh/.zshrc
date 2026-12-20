@@ -127,6 +127,9 @@ alias c='clear'
 # OpenCode spend, defaulting to the last 30 days.
 ocost() { opencode stats --days "${1:-30}" --models 10; }
 
+# mise upgrade via local WARP proxy (warp-proxy.service); ISP route to GitHub CDN is ~70 KB/s.
+alias mise-up='HTTPS_PROXY=socks5h://127.0.0.1:40000 mise upgrade'
+
 # alert alias
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
