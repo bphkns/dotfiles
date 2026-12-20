@@ -1,0 +1,45 @@
+README.md
+  s_e0d2970acb09c0::t_718c0329aa7e58 132-137
+ai-skills/.agents/skills/effect-tutor/SKILL.md
+  s_e0d2970acb09c0::t_188c5d61d3dc59 14
+bash/.bashrc
+  s_e0d2970acb09c0::t_850186c2794503 90
+claude/.claude/agents/effect-tutor.md
+  s_e0d2970acb09c0::t_e41338019410c4 17
+claude/.claude/settings.json
+  s_e0d2970acb09c0::t_46928585ad0358 29,40,51,60
+codex/.codex/agents/effect_tutor.toml
+  s_e0d2970acb09c0::t_37a13b0cf80735 12
+install.sh
+  s_e0d2970acb09c0::t_2c128e50fe85c8 47-70,394-401,403
+local-bin/.local/bin/slack-cli
+  s_e0d2970acb09c0::t_0b67598bd9f8ea 4-13
+opencode/.config/opencode/agent/effect-tutor.md
+  s_e0d2970acb09c0::t_e2e71aed2c0abe 63
+opencode/.config/opencode/opencode.json
+  s_e0d2970acb09c0::t_ea06abb876adc4 75
+scripts/setup-mac.sh
+  s_e0d2970acb09c0::t_95a1a52152c5b4 1-405
+shell-profile/.zprofile
+  s_e0d2970acb09c0::t_dbf8e7a616ac38 1-9
+tmux/.config/tmux/dotfiles.conf
+  s_e0d2970acb09c0::t_33c0d9341ae747 61,65
+zsh/.zshrc
+  s_e0d2970acb09c0::t_b12f2cc1bc1059 89,204,206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5f805b0618e9191e7c146fc35af806e8d96c0853",
+  "prompts": {},
+  "sessions": {
+    "s_e0d2970acb09c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "329abd47-4698-4727-8395-2608b4ccb270",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
