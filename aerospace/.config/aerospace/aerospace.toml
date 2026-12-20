@@ -7,6 +7,9 @@ enable-normalization-opposite-orientation-for-nested-containers = true
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+# Keep the SketchyBar header (dotfiles package: sketchybar) up to date.
+after-startup-command = ['exec-and-forget sketchybar --trigger aerospace_workspace_change']
+exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_workspace_change']
 persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 [gaps]
@@ -14,7 +17,9 @@ inner.horizontal = 8
 inner.vertical = 8
 outer.left = 8
 outer.right = 8
-outer.top = 8
+# macOS keeps windows below the notch, where the header sits. Other displays
+# need the header's 32 points added.
+outer.top = [{ monitor."built-in" = 8 }, 40]
 outer.bottom = 8
 
 [mode.main.binding]
@@ -23,8 +28,8 @@ alt-shift-b = 'exec-and-forget open -a "Google Chrome"'
 alt-q = 'close'
 alt-f = 'fullscreen'
 alt-t = 'layout floating tiling'
-alt-slash = 'layout tiles horizontal vertical'
-alt-comma = 'layout accordion horizontal vertical'
+alt-slash = ['layout tiles horizontal vertical', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
+alt-comma = ['layout accordion horizontal vertical', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-minus = 'resize smart -50'
 alt-equal = 'resize smart +50'
 

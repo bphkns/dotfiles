@@ -1,0 +1,68 @@
+#!/bin/bash
+# Omarchy-style header for AeroSpace, after omarchy-shell/.config/omarchy/shell.json.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+source "$CONFIG_DIR/colors.sh"
+
+FONT="IosevkaTerm Nerd Font"
+PLUGINS="$CONFIG_DIR/plugins"
+MAX_APPS=5
+
+# 32 is the height of the notch; gaps.outer.top in aerospace.toml relies on it.
+# The right padding leaves room for the macOS camera, mic and recording dot.
+sketchybar --bar position=top height=32 color="$BAR_BG" notch_width=190 \
+	padding_left=8 padding_right=24
+
+sketchybar --default updates=when_shown \
+	icon.font="$FONT:Medium:16.0" icon.color="$FG" icon.padding_left=10 icon.padding_right=5 \
+	label.font="$FONT:Medium:13.0" label.color="$FG" label.padding_left=0 label.padding_right=6
+
+sketchybar --add event aerospace_workspace_change
+
+# Left: logo, then workspaces. plugins/workspaces.sh fills every slot in one call.
+sketchybar --add item logo left --set logo icon="" label.drawing=off icon.padding_right=8
+
+for ws in 1 2 3 4 5 6 7 8 9; do
+	args=(--add item "ws.$ws" left
+		--set "ws.$ws" icon="$ws" label.drawing=off icon.padding_left=8 icon.padding_right=8 padding_left=8
+		click_script="aerospace workspace $ws")
+	members=("ws.$ws")
+	for ((i = 1; i <= MAX_APPS; i++)); do
+		args+=(--add item "ws.$ws.app$i" left
+			--set "ws.$ws.app$i" drawing=off width=25 label.drawing=off
+			icon="" icon.width=11 icon.padding_left=0 icon.padding_right=0
+			label.font="$FONT:Bold:9.0" label.color="$ON_ACCENT" label.y_offset=-6
+			label.padding_left=0 label.padding_right=0 label.width=11 label.align=center
+			label.background.height=11 label.background.corner_radius=5 label.background.y_offset=-6
+			background.drawing=on background.color=0x00000000 background.image.scale=0.5
+			click_script="aerospace workspace $ws")
+		members+=("ws.$ws.app$i")
+	done
+	args+=(--add bracket "ws.$ws.pill" "${members[@]}"
+		--set "ws.$ws.pill" background.drawing=off background.color="$ACCENT"
+		background.border_color="$ACCENT_BORDER" background.border_width=1
+		background.height=24 background.corner_radius=12)
+	sketchybar "${args[@]}"
+done
+
+sketchybar --add item workspaces left \
+	--set workspaces width=0 icon.drawing=off label.drawing=off updates=on \
+	script="$PLUGINS/workspaces.sh" \
+	--subscribe workspaces aerospace_workspace_change front_app_switched space_windows_change system_woke
+
+# The notch hides the centre, so the clock sits just right of it.
+sketchybar --add item clock e \
+	--set clock icon.drawing=off label.padding_left=10 label.padding_right=16 update_freq=5 script="$PLUGINS/clock.sh" \
+	--subscribe clock system_woke \
+	--add item cities e --set cities icon.drawing=off label.color="$FG_OCCUPIED"
+
+# Right, from the edge inwards: power, audio, network.
+sketchybar --add item power right \
+	--set power update_freq=60 script="$PLUGINS/power.sh" \
+	--subscribe power power_source_change system_woke \
+	--add item audio right --set audio script="$PLUGINS/audio.sh" \
+	--subscribe audio volume_change \
+	--add item network right \
+	--set network label.drawing=off icon.padding_right=8 update_freq=30 script="$PLUGINS/network.sh" \
+	--subscribe network wifi_change system_woke
+
+sketchybar --update
