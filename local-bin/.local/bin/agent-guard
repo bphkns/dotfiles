@@ -162,11 +162,18 @@ function splitSegments(cmd) {
 }
 
 function resolveCommandCwd(cmd, baseCwd) {
+  const vars = {}
+  for (const vm of cmd.matchAll(/(?:^|[;\n])\s*([A-Za-z_][A-Za-z0-9_]*)=('([^']*)'|"([^"]*)"|([^\s;&|]+))/g)) {
+    vars[vm[1]] = vm[3] ?? vm[4] ?? vm[5] ?? ''
+  }
   const m = /(?:^|&&|;|\n)\s*cd\s+(?:'([^']+)'|"([^"]+)"|([^\s;&|]+))/.exec(cmd)
   if (!m) return baseCwd
-  const target = (m[1] ?? m[2] ?? m[3] ?? '').replace(/^~(?=\/|$)/, homedir())
-  if (!target) return baseCwd
-  return resolve(baseCwd, target)
+  let target = m[1] ?? m[2] ?? m[3] ?? ''
+  target = target.replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?/g, (_, k) => vars[k] ?? process.env[k] ?? '')
+  target = target.replace(/^~(?=\/|$)/, homedir())
+  if (!target || target.includes('$')) return baseCwd
+  const full = resolve(baseCwd, target)
+  return existsSync(full) ? full : baseCwd
 }
 
 function checkLiveSecretExfil(rawCmd, strippedCmd) {
@@ -285,11 +292,28 @@ function checkBrowserKill(strippedCmd) {
   return null
 }
 
+const EXTRA_PATHS = [
+  resolve(homedir(), '.local/bin'),
+  resolve(homedir(), '.local/share/mise/shims'),
+  '/opt/homebrew/bin',
+  '/usr/local/bin',
+  '/usr/bin',
+  '/bin',
+]
+
 function runCmd(bin, args, cwd, timeout = 8000) {
+  const safeCwd = existsSync(cwd) ? cwd : process.cwd()
+  const pathParts = [process.env.PATH || '', ...EXTRA_PATHS].filter(Boolean)
   try {
     return {
       ok: true,
-      out: execFileSync(bin, args, { cwd, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] }),
+      out: execFileSync(bin, args, {
+        cwd: safeCwd,
+        encoding: 'utf8',
+        timeout,
+        env: { ...process.env, PATH: pathParts.join(':') },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }),
     }
   } catch (err) {
     return {
