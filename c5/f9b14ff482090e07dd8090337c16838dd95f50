@@ -1,0 +1,23 @@
+systemd/.config/systemd/user/warp-proxy.service
+  s_5a1e3d8393ffbf::t_8af77d489ea594 1-13
+zsh/.zshrc
+  s_5a1e3d8393ffbf::t_cc02b18516b63b 130-132
+mise/.config/mise/config.toml
+  s_5a1e3d8393ffbf::t_24d704f9c37562 32,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c5f9b14ff482090e07dd8090337c16838dd95f50",
+  "prompts": {},
+  "sessions": {
+    "s_5a1e3d8393ffbf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0ca37e0f-95a7-47f5-a7e0-4346bb94afc1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
